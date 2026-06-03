@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>府城旬味 - 台南小吃預訂席位</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --mullet-red: #8C2620; /* 烏魚子醬紅 */
+            --candy-gold: #D9A05B; /* 椪糖金 */
+            --almond-white: #F7F4EF; /* 溫潤杏白 */
+            --text-dark: #2C2C2C;
+            --text-muted: #7A7A7A;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background-color: #E2DDD5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 手機外框模擬器（電腦上看是手機，手機上看自動滿版） */
+        .phone-container {
+            width: 390px;
+            height: 844px;
+            background-color: var(--almond-white);
+            border: 12px solid #1c1c1e;
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        @media (max-width: 450px) {
+            body { padding: 0; background-color: var(--almond-white); }
+            .phone-container { width: 100vw; height: 100vh; border: none; border-radius: 0; }
+        }
+
+        /* 頂部狀態列模擬 */
+        .status-bar {
+            height: 40px;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-dark);
+            z-index: 10;
+        }
+
+        /* 主要內容區域 */
+        .content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 20px 20px 20px;
+            position: relative;
+        }
+
+        .content-wrapper::-webkit-scrollbar { display: none; }
+
+        /* 頁面切換邏輯 */
+        .page { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 公用標題與精緻宋體 */
+        .serif-title {
+            font-family: 'Noto Serif TC', serif;
+            color: var(--text-dark);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        /* 頂部導覽 */
+        .header-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .location-tag {
+            font-size: 14px;
+            color: var(--mullet-red);
+            font-weight: bold;
+        }
+
+        /* 卡片設計 */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(217, 160, 91, 0.15);
+        }
+
+        /* --- 頁面一：首頁特有樣式 --- */
+        .hero-banner {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 180px;
+            background: linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80') center/cover;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+        }
+        .hero-banner .tag {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 12px; font-size: 11px;
+        }
+
+        .category-grid {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .category-item { font-size: 12px; color: var(--text-dark); cursor: pointer; }
+        .category-icon {
+            width: 50px; height: 50px; background: white; border-radius: 50px;
+            display: flex; justify-content: center; align-items: center;
+            margin-bottom: 5px; border: 1px solid #EAE5DC; color: var(--candy-gold);
+            font-size: 18px; transition: 0.2s;
+        }
+        .category-item:hover .category-icon { background: var(--candy-gold); color: white; }
+
+        .live-status {
+            background: var(--mullet-red); color: white; border-radius: 12px; padding: 12px;
+            font-size: 13px; display: flex; align-items: center; justify-content: space-between;
+        }
+        .live-pulse { width: 8px; height: 8px; background: #52c41a; border-radius: 50px; display: inline-block; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+
+        /* --- 頁面二：預訂頁特有樣式 --- */
+        .food-img {
+            width: 100%; height: 200px; border-radius: 16px; object-fit: cover; margin-bottom: 15px;
+        }
+        .people-select { display: flex; justify-content: space-between; margin: 15px 0; }
+        .people-btn {
+            flex: 1; margin: 0 4px; padding: 10px; border: 1px solid #EAE5DC;
+            border-radius: 12px; background: white; font-size: 13px; cursor: pointer; text-align: center;
+        }
+        .people-btn.active { background: var(--mullet-red); color: white; border-color: var(--mullet-red); }
+
+        .slider-group { margin: 15px 0; }
+        .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; color: var(--text-dark); }
+        .custom-slider { width: 100%; accent-color: var(--candy-gold); }
+
+        /* --- 頁面三：詳情與替代頁 --- */
+        .badge-danger { background: #fff1f0; color: #ff4d4f; border: 1px solid #ffa39e; padding: 4px 8px; border-radius: 6px; font-size: 12px; display: inline-block; }
+        .alt-box { background: #FFFBF5; border: 1px dashed var(--candy-gold); border-radius: 12px; padding: 12px; margin: 15px 0; font-size: 13px; color: #87561d; }
+        .radar-placeholder {
+            background: #fdfcf9; border: 1px solid #eee; border-radius: 8px; padding: 10px;
+            display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+        }
+        .btn-switch {
+            background: var(--candy-gold); color: white; border: none; padding: 8px 12px;
+            border-radius: 8px; font-size: 12px; cursor: pointer; width: 100%; margin-top: 10px; font-weight: bold;
+        }
+
+        /* 底部導覽列 */
+        .bottom-nav {
+            height: 70px;
+            background-color: white;
+            border-top: 1px solid #EAE5DC;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px;
+            z-index: 10;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; }
+        .nav-item.active { color: var(--mullet-red); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="status-bar">
+            <span>10:09 AM</span>
+            <div>
+                <i class="fa-solid fa-signal"></i>
+                <i class="fa-solid fa-wifi" style="margin: 0 4px;"></i>
+                <i class="fa-solid fa-battery-three-quarters"></i>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            
+            <div id="page-home" class="page active">
+                <div class="header-nav">
+                    <span class="location-tag"><i class="fa-solid fa-location-dot"></i> 中西區 · 國華街</span>
+                    <i class="fa-solid fa-magnifying-glass" style="color: var(--text-dark);"></i>
+                </div>
+                <p style="font-size: 14px; color: var(--text-muted);">個人您的慢好，</p>
+                <h1 class="serif-title" style="margin-bottom: 15px;">府城旬味</h1>
+                
+                <div class="hero-banner">
+                    <span class="tag"><i class="fa-solid fa-video"></i> Video</span>
+                    <h3 style="font-family: 'Noto Serif TC', serif; font-size: 18px;">廣明鱔魚意麵</h3>
+                    <p style="font-size: 12px; opacity: 0.9;">傳承三代的炭火職人</p>
+                </div>
+
+                <div class="category-grid">
+                    <div class="category-item"><div class="category-icon"><i class="fa-solid fa-bowl-food"></i></div>湯水</div>
+                    <div class="category-item"><div class="category-icon"><i class="fa-solid fa-shrimp"></i></div>鱔魚</div>
+                    <div class="category-item"><div class="category-icon"><i class="fa-solid fa-bowl-rice"></i></div>米炊</div>
+                    <div class="category-item"><div class="category-icon"><i class="fa-solid fa-ice-cream"></i></div>甜湯</div>
+                    <div class="category-item"><div class="category-icon"><i class="fa-solid fa-mug-hot"></i></div>肆茶</div>
+                </div>
+
+                <h3 class="serif-title" style="font-size: 18px; margin-bottom: 10px;">當前店家即時定位與人潮</h3>
+                <div class="live-status">
+                    <span><span class="live-pulse"></span> 阿村牛肉湯：餘 2 席 (10分等候)</span>
+                    <i class="fa-solid fa-chevron-right"></i>
+                </div>
+            </div>
+
+            <div id="page-booking" class="page">
+                <div class="header-nav">
+                    <i class="fa-solid fa-chevron-left" onclick="switchPage('home')" style="cursor:pointer;"></i>
+                    <span style="font-weight: 500;">席位手帖</span>
+                    <i></i>
+                </div>
+                <h1 class="serif-title" style="font-size: 22px; margin-bottom: 15px;">石精臼牛肉湯</h1>
+                <img src="https://images.unsplash.com/photo-1547928576-a4a33237eceb?auto=format&fit=crop&w=600&q=80" alt="牛肉湯" class="food-img">
+                
+                <div class="card">
+                    <h3 style="font-size: 16px; margin-bottom: 5px;">預訂席位</h3>
+                    <p style="font-size: 13px; color: var(--text-muted);">落座人數</p>
+                    <div class="people-select">
+                        <div class="people-btn active"><i class="fa-solid fa-user"></i><br>1人</div>
+                        <div class="people-btn"><i class="fa-solid fa-user-group"></i><br>2人</div>
+                        <div class="people-btn"><i class="fa-solid fa-users"></i><br>3-4人</div>
+                        <div class="people-btn"><i class="fa-solid fa-user-tie"></i><br>5人+</div>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label"><span>牛肉熟度</span><span id="val-1">三分熟</span></div>
+                        <input type="range" class="custom-slider" min="1" max="3" value="1" oninput="document.getElementById('val-1').innerText = this.value==1?'三分熟':this.value==2?'五分熟':'全熟'">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>薑絲與米酒</span><span id="val-2">正常</span></div>
+                        <input type="range" class="custom-slider" min="1" max="3" value="2" oninput="document.getElementById('val-2').innerText = this.value==1?'不加':this.value==2?'正常':'多'">
+                    </div>
+                    <div class="slider-group">
+                        <div class="slider-label"><span>台南甜度</span><span id="val-3">全糖</span></div>
+                        <input type="range" class="custom-slider" min="1" max="3" value="1" oninput="document.getElementById('val-3').innerText = this.value==1?'全糖':this.value==2?'半糖':'少糖'">
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-detail" class="page">
+                <div class="header-nav">
+                    <i class="fa-solid fa-chevron-left" onclick="switchPage('booking')" style="cursor:pointer;"></i>
+                    <span style="font-weight: 500;">DETAIL</span>
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </div>
+                <h1 class="serif-title" style="font-size: 22px;">石精臼牛肉湯</h1>
+                <div class="badge-danger" style="margin: 5px 0 15px 0;"><i class="fa-solid fa-fire"></i> 當前現場人潮：極度擁擠</div>
+                
+                <div class="alt-box">
+                    <i class="fa-solid fa-lightbulb"></i> <strong>肚子餓了吧？建議此時抽號</strong><br>
+                    或參考下方為您準備的「老台南人私房替代方案」。
+                </div>
+
+                <h3 class="serif-title" style="font-size: 18px; margin-bottom: 10px;">✨ 替代店家與風味對比</h3>
+                
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="color:var(--mullet-red);">康樂街牛肉湯</strong>
+                        <span style="font-size:12px; color: #52c41a;"><i class="fa-solid fa-circle-check"></i> 免等候</span>
+                    </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">📍 步行 4 分鐘 ｜ 🌟 4.5 星等</p>
+                    <div class="radar-placeholder">
+                        <span style="font-size:12px; color:var(--text-dark);">風味對比：清甜蔬果高湯，肉質鮮嫩。相較於石精臼的濃厚偏甜，這裡更清爽。</span>
+                    </div>
+                    <button class="btn-switch" onclick="alert('已成功轉投康樂街牛肉湯席位！')">轉投這間的懷抱</button>
+                </div>
+
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <strong style="color:var(--text-dark);">西羅殿牛肉湯</strong>
+                        <span style="font-size:12px; color: var(--candy-gold);"><i class="fa-solid fa-clock"></i> 需等10分</span>
+                    </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin:4px 0;">📍 車程 6 分鐘 ｜ 特色：點湯送肉燥飯</p>
+                    <button class="btn-switch" style="background:#ccc; color:#666;" disabled>席位補件中</button>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="bottom-nav">
+            <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
+                <i class="fa-solid fa-house"></i>首頁
+            </div>
+            <div class="nav-item" id="nav-booking" onclick="switchPage('booking')">
+                <i class="fa-solid fa-calendar-days"></i>席位
+            </div>
+            <div class="nav-item" id="nav-detail" onclick="switchPage('detail')">
+                <i class="fa-solid fa-chart-pie"></i>替代方案
+            </div>
+            <div class="nav-item" onclick="alert('功能開發中，敬請期待！')">
+                <i class="fa-solid fa-user"></i>我的
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchPage(pageId) {
+            // 隱藏所有頁面
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            // 取消所有導覽列高亮
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            
+            // 顯示目標頁面
+            document.getElementById('page-' + pageId).classList.add('active');
+            // 高亮目標導覽項目
+            document.getElementById('nav-' + pageId).classList.add('active');
+        }
+
+        // 人數按鈕點擊切換
+        document.querySelectorAll('.people-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.people-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
